@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员后台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>管理员后台</h1>
+            <div class="user-info">
+                欢迎, {{ session.username }}!
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">登出</a>
+            </div>
+        </div>
+
+        <!-- 显示闪现消息 -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-info">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>商品库存管理</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>商品名称</th>
+                    <th>价格</th>
+                    <th>当前库存</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>¥{{ product.price }}</td>
+                    <td>{{ product.stock }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('update_stock') }}" class="inline-form">
+                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                            <input type="number" name="new_stock" value="{{ product.stock }}" min="0" style="width: 80px;">
+                            <button type="submit" class="btn btn-small">更新</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>订单管理</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>订单ID</th>
+                    <th>顾客</th>
+                    <th>地址</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.address }}</td>
+                    <td>
+                        {% if order.status == 'pending' %}
+                            <span class="status-pending">待发货</span>
+                        {% else %}
+                            <span class="status-shipped">已发货</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if order.status == 'pending' %}
+                            <a href="{{ url_for('ship_order', order_id=order.id) }}" class="btn btn-small btn-success">标记为已发货</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顾客购物</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>顾客购物</h1>
+            <div class="user-info">
+                {% if username %}
+                    欢迎, {{ username }}!
+                    <a href="{{ url_for('logout') }}" class="btn btn-secondary">登出</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary">登录</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-secondary">注册</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 显示闪现消息 -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-info">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>商品列表</h2>
+        <form method="POST" action="{{ url_for('create_order') }}">
+            {% if not username %}
+            <div class="form-group">
+                <label for="customer_name">姓名:</label>
+                <input type="text" id="customer_name" name="customer_name" placeholder="请输入您的姓名">
+            </div>
+            {% endif %}
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>商品名称</th>
+                        <th>价格</th>
+                        <th>库存</th>
+                        <th>购买数量</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>¥{{ product.price }}</td>
+                        <td>{{ product.stock }}</td>
+                        <td>
+                            <input type="number" name="quantity_{{ product.id }}" min="0" max="{{ product.stock }}" value="0">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h2>收货信息</h2>
+            <div class="form-group">
+                <label for="address">收货地址:</label>
+                <textarea id="address" name="address" rows="3" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">下单</button>
+        </form>
+    </div>
+</body>
+</html>
